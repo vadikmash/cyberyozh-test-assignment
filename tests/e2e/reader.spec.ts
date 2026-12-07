@@ -37,6 +37,31 @@ test.describe("server-rendered navigation", () => {
   });
 });
 
+test("preserves a draft typed before the comment form hydrates", async ({ page, api }) => {
+  const scripts = Promise.withResolvers<void>();
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  const button = page.getByRole("button", { name: "Post comment" });
+  const body = "Typed while the form loads.";
+  try {
+    await page.goto("/post-4-comments", { waitUntil: "commit" });
+    await expect(button).toHaveJSProperty("disabled", true);
+    await expect(page.getByRole("status")).toContainText(/posting requires javascript/i);
+    await fillComment(page, body);
+    await page.getByLabel("Email", { exact: true }).press("Enter");
+    await expect(page.getByLabel("Comment", { exact: true })).toHaveValue(body);
+    expect(api.submissions).toHaveLength(0);
+  } finally {
+    scripts.resolve();
+  }
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.getByRole("region", { name: "Reader comments" }).getByText(body)).toBeVisible();
+  expect(api.submissions).toHaveLength(1);
+});
+
 test("recovers from a failed first page using the error boundary", async ({ page, api }) => {
   api.failNextPageAt = 0;
   await page.goto("/");
@@ -80,20 +105,32 @@ test("keeps a failed draft and sends the corrected form to the nested comments r
   const submit = page.getByRole("button", { name: "Post comment", exact: true });
   const body = "A thought about this letter.";
   await submit.click();
-  await expect(page.getByLabel("Name", { exact: true })).toBeFocused();
+  const name = page.getByLabel("Name", { exact: true });
+  const email = page.getByLabel("Email", { exact: true });
+  const comment = page.getByLabel("Comment", { exact: true });
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAccessibleDescription("Enter your name.");
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("Enter your name.", { exact: true })).toBeVisible();
   await fillComment(page, "   ");
   await submit.click();
-  await expect(page.getByLabel("Comment", { exact: true })).toBeFocused();
+  await expect(comment).toBeFocused();
+  await expect(comment).toHaveAccessibleDescription("Write a comment.");
+  await expect(name).toHaveAttribute("aria-invalid", "false");
+  await expect(name).toHaveAccessibleDescription("");
   await page.getByLabel("Comment", { exact: true }).fill(body);
   await page.getByLabel("Email", { exact: true }).fill("invalid");
   await submit.click();
-  await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(/enter an email address/i);
   expect(api.submissions).toHaveLength(0);
 
   await page.getByLabel("Email", { exact: true }).fill("alex@example.org");
   api.failNextComment = true;
-  await submit.click();
+  await submit.focus();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText(/try again/i);
+  await expect(submit).toBeFocused();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Alex Reader");
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue("alex@example.org");
   await expect(page.getByLabel("Comment", { exact: true })).toHaveValue(body);
@@ -122,7 +159,10 @@ test("blocks duplicate submissions and keeps both confirmed comments in the corr
   await fillComment(page, first);
   try {
     await submit.dblclick();
-    await expect(page.getByRole("button", { name: /posting/i })).toBeDisabled();
+    const pending = page.getByRole("button", { name: /posting/i });
+    await expect(pending).toBeDisabled();
+    await expect(pending).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect.poll(() => api.submissions.length).toBe(1);
   } finally {
     gate.resolve();
