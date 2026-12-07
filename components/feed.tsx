@@ -1,14 +1,19 @@
 "use client";
 
 import Image from "next/image";
+import { FragmentLink } from "@/components/fragment-link";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { useFeedSession } from "./feed-session";
+import { useHydrated } from "./use-hydrated";
 import { loadMorePosts } from "@/app/actions";
 import { PAGE_SIZE, type Post } from "@/lib/types";
 
 export function Feed({ initialPosts }: { initialPosts: Post[] }) {
-  const [posts, setPosts] = useState(initialPosts);
-  const [hasMore, setHasMore] = useState(initialPosts.length === PAGE_SIZE);
+  const { page, savePage } = useFeedSession();
+  const posts = page?.posts ?? initialPosts;
+  const hasMore = page?.hasMore ?? (initialPosts.length === PAGE_SIZE);
+  const hydrated = useHydrated();
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState("");
@@ -29,8 +34,7 @@ export function Feed({ initialPosts }: { initialPosts: Post[] }) {
       if (next.length && document.activeElement === button.current) {
         focusPost.current = next[0].id;
       }
-      setPosts((current) => [...current, ...next]);
-      setHasMore(next.length === PAGE_SIZE);
+      savePage({ posts: [...posts, ...next], hasMore: next.length === PAGE_SIZE });
       setMessage(next.length ? `${next.length} more posts loaded.` : "All posts loaded.");
     } catch {
       setFailed(true);
@@ -47,7 +51,7 @@ export function Feed({ initialPosts }: { initialPosts: Post[] }) {
         <div className="hero-copy">
           <h1 id="reader-title">The Reading <em>Room.</em></h1>
           <p>Browse the collection, open a post, and join the conversation in the margins.</p>
-          <a className="browse-link" href="#post-index">Browse posts <span aria-hidden="true">↓</span></a>
+          <FragmentLink className="browse-link" target="post-index">Browse posts <span aria-hidden="true">↓</span></FragmentLink>
         </div>
         <div className="hero-art">
           <Image src="/folio.webp" width={1000} height={545} sizes="(max-width: 700px) 100vw, 52vw" preload alt="A blue and ivory print of an open book with its pages fanned out." />
@@ -84,8 +88,9 @@ export function Feed({ initialPosts }: { initialPosts: Post[] }) {
         </div>
         <div className="feed-controls">
           <p role="status" className={failed ? "feed-error" : "visually-hidden"}>{message}</p>
+          {hasMore && <noscript>Enable JavaScript to load more posts.</noscript>}
           {hasMore ? (
-            <button type="button" className="button" ref={button} aria-disabled={loading} onClick={loadNext}>
+            <button type="button" className="button" ref={button} disabled={!hydrated} aria-disabled={!hydrated || loading} onClick={loadNext}>
               {loading ? "Loading…" : failed ? "Try again" : "Show More"}
               <span aria-hidden="true">↓</span>
             </button>

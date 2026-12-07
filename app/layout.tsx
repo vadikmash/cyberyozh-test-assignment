@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { FragmentLink } from "@/components/fragment-link";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FeedProvider } from "@/components/feed-session";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,7 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <a className="skip-link" href="#main-content">Skip to content</a>
+        <FragmentLink className="skip-link" target="main-content">Skip to content</FragmentLink>
         <header className="masthead">
           <div className="shell masthead-inner">
             <Wordmark />
@@ -35,11 +37,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </nav>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1}>{children}</main>
+        <main id="main-content" tabIndex={-1}>
+          <FeedProvider>{children}</FeedProvider>
+        </main>
         <footer className="site-footer">
           <div className="shell footer-inner">
             <Wordmark />
-            <a className="back-link" href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
+            <FragmentLink className="back-link" target="main-content">Back to top <span aria-hidden="true">↑</span></FragmentLink>
           </div>
         </footer>
       </body>
