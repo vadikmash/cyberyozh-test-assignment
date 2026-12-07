@@ -2,7 +2,7 @@
 
 [Open the live reader](https://margin-reader-4ynh.onrender.com)
 
-Margin is a three-page reader for JSONPlaceholder. Open the post index, follow a title to the full article, and join its discussion. The source uses Next.js 16.5.0, the App Router, and strict TypeScript.
+Margin is a three-page JSONPlaceholder reader built for CyberYozh’s take-home assignment. Open the post index, follow a title to the full article, and join its discussion. The source uses Next.js 16.5.0, the App Router, and strict TypeScript.
 
 ## Run locally
 
