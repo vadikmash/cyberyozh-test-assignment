@@ -1,5 +1,7 @@
 # Margin
 
+[Open the live reader](https://margin-reader-4ynh.onrender.com)
+
 Margin is a three-page reader for JSONPlaceholder. Open the post index, follow a title to the full article, and join its discussion. The source uses Next.js 16.5.0, the App Router, and strict TypeScript.
 
 ## Run locally
@@ -48,6 +50,6 @@ The browser suite builds the production app and tests it in desktop and mobile C
 
 ## Hosting
 
-`render.yaml` describes a free Docker web service in Frankfurt. It builds the review branch so the demo can run while the pull request is open. Free Render services sleep after 15 idle minutes, so the first visit may take about a minute. [Render free services](https://render.com/docs/free)
+`render.yaml` describes a free Docker web service in Frankfurt. Render builds the Dockerfile and deploys a new version on every push to `main`. Free Render services sleep after 15 idle minutes, so the first visit may take about a minute. [Render free services](https://render.com/docs/free)
 
 Baskervville is distributed under the SIL Open Font License. See [the font license](public/fonts/OFL.txt).

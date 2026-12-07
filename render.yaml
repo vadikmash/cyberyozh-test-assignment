@@ -3,6 +3,7 @@ services:
     name: margin-reader
     runtime: docker
     plan: free
-    branch: feature/editorial-reader
+    branch: main
+    autoDeployTrigger: commit
     region: frankfurt
     healthCheckPath: /health
