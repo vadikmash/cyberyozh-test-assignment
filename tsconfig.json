@@ -3,6 +3,7 @@
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "esnext"],
     "strict": true,
+    "allowJs": false,
     "skipLibCheck": true,
     "noEmit": true,
     "module": "esnext",
