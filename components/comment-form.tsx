@@ -44,7 +44,6 @@ function CommentField({ name, label, pending }: {
     "aria-describedby": error ? `${id}-error` : undefined,
     onInvalid: (event: FormEvent<CommentControl>) => validate(event.currentTarget, true),
     onInput: (event: FormEvent<CommentControl>) => validate(event.currentTarget, Boolean(error)),
-    onBlur: (event: FormEvent<CommentControl>) => validate(event.currentTarget, Boolean(error || event.currentTarget.value)),
   };
 
   return (
