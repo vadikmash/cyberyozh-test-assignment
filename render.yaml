@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: margin-reader
+    runtime: docker
+    plan: free
+    branch: feature/editorial-reader
+    region: frankfurt
+    healthCheckPath: /health
