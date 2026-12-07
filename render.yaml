@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: margin-reader
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
+    region: frankfurt
+    healthCheckPath: /health
